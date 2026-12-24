@@ -17,13 +17,20 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
+      - name: Require upstream release identity
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != "0xCUB3/wBlock" ]]; then
+            echo "[WBLOCK_RELEASE_UPSTREAM_ONLY] Configure independent signing and release destinations before enabling fork releases" >&2
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -53,6 +60,8 @@ jobs:
 
   build-and-release:
     needs: verify
+    permissions:
+      contents: write
     runs-on: xcode-27
     steps:
       - name: Checkout
